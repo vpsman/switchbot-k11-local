@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 222" role="img" aria-labelledby="title desc">
+  <title id="title">K11+ connectivity during the application update</title>
+  <desc id="desc">The first 190 pings had two isolated misses. Seventeen were lost during installation. The next 384 received replies.</desc>
+  <rect width="960" height="222" rx="14" fill="#112335"/>
+  <g font-family="system-ui, sans-serif" fill="#f3f7fa">
+    <text x="36" y="38" font-size="18" font-weight="600">One ping per second</text>
+    <text x="924" y="38" font-size="15" text-anchor="end" fill="#c1d1df">591 probes • one continuous capture</text>
+    <g font-size="16" font-weight="600">
+      <text x="36" y="88" fill="#ffc78c">Two missed replies</text>
+      <text x="333" y="68" text-anchor="middle" fill="#ffac94">Update</text>
+      <text x="924" y="88" text-anchor="end" fill="#77e9c2">384 / 384 replies after recovery</text>
+    </g>
+    <path d="M333 76V105" stroke="#ffac94" stroke-width="1.5"/>
+    <g transform="translate(36 106) scale(1.5 1)">
+      <rect width="190" height="23" fill="#94b7d5"/>
+      <path d="M46.5 0v23 M165.5 0v23" stroke="#ff9f45" stroke-width="3"/>
+      <rect x="190" width="17" height="23" fill="#fc927a"/>
+      <rect x="207" width="384" height="23" fill="#55d6aa"/>
+    </g>
+    <g font-size="14" fill="#c1d1df">
+      <text x="36" y="153">0 min</text>
+      <text x="216" y="153" text-anchor="middle">2 min</text>
+      <text x="396" y="153" text-anchor="middle">4 min</text>
+      <text x="576" y="153" text-anchor="middle">6 min</text>
+      <text x="756" y="153" text-anchor="middle">8 min</text>
+      <text x="923" y="153" text-anchor="end">~10 min</text>
+      <text x="36" y="196">Amber marks show individual losses. The coral band spans the 17 unanswered probes during installation.</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+# Keep firmware, private diagnostics, local build output and captures off GitHub.
+*
+!/.gitignore
+!/README.md
+!/build.sh
+!/docs/
+!/docs/*.md
+!/docs/ping.svg
+!/tools/
+!/tools/*.rs
+!/tools/*.py
