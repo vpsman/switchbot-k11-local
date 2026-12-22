@@ -137,7 +137,8 @@ def cycle(work, routines, package, active, label, free=65536, wrong_model=False)
     shell(work, f"FREE_KB={free}\n"+front)
     request = lab/"upgrade/upgrade_request"
     if free < 4096:
-        check(not request.exists() and before == snapshot(slots), "Unexpected transfer")
+        check(not request.exists() and not any((lab/"cache").iterdir())
+              and before == snapshot(slots), "Unexpected transfer")
         print("PASS insufficient space, no transfer or slot change")
         return
     check(request.read_text().strip() == "file=lab/cache/"+filename, "No USB handoff")
@@ -147,9 +148,9 @@ def cycle(work, routines, package, active, label, free=65536, wrong_model=False)
     if label in ("damaged", "wrong-family"):
         expected = 1 if label == "damaged" else 2
         check(status == 1 and result.endswith(f"ret={expected}") and before == snapshot(slots)
-              and not (lab/"expect").exists() and "reboot-requested" not in (lab/"events").read_text(),
+              and not (lab/"expect").exists() and (lab/"events").read_text().splitlines() == ["stop-requested"],
               "Invalid candidate did not stop as expected")
-        print("PASS", label, "rejected, neither slot changed")
+        print("PASS", label, "rejected after service stop request, neither slot changed")
         return
     check(status == 0 and result == "upgrade app success, ret=0", "Application update failed")
     check((lab/"events").read_text().splitlines() ==
@@ -160,6 +161,7 @@ def cycle(work, routines, package, active, label, free=65536, wrong_model=False)
           [f"APP_DIR=app{selected}", "app1_status=okay", "app2_status=okay"], "Slot mismatch")
     after = snapshot(slots)
     check(after[f"app{active}.img"] == before[f"app{active}.img"], "Original changed")
+    check(after[f"app{selected}.img"] != before[f"app{selected}.img"], "Target slot unchanged")
     check(after[f"app{selected}.img"] == digest(package[155:]), "Readback mismatch")
     print(f"PASS {label} selected from {media.name}, staged, validated and selected slot {selected} from slot {active}")
     local = label == "local"
@@ -200,6 +202,9 @@ def main():
             if label == "local":
                 for folder in ["lab","media","fixture"]:
                     (work/folder).rename(work/("previous-"+folder))
+                # The old active slot still holds stock. Seed it with the local
+                # image so selecting it without writing stock cannot pass.
+                (slots/f"app{start}.img").write_bytes(candidate[155:])
                 cycle(work, routines, original, 3-start, "stock")
     print("PASS offline 1.1.116 package rehearsal. No live upgrade, boot or 1.1.107 compatibility test.")
 

@@ -65,6 +65,6 @@ We captured 591 consecutive one-second probes across the application update. We 
 
 Home Assistant received a fresh Bluetooth advertisement showing `soc_version` **1.1.116**. The UniFi client history checked during the observation showed no further disconnects. The version confirms the application upgrade. Stock and modified builds report the same version, so the change in behavior matters too.
 
-We changed application versions and applied the patch together. We did not run stock 1.1.116 on this vacuum as a separate control. Our ARM64 test did compare stock and modified 1.1.116 under identical simulated conditions. It counted 30 timer expiries versus zero in one simulated hour. The physical observation was much shorter.
+We changed application versions and applied the patch together. We did not run stock 1.1.116 on this vacuum as a separate control. Our ARM64 test compared stock and modified 1.1.116 with the same simulated startup conditions. The stock timer expired 30 times in a simulated hour. The modified controller never scheduled it, so there was no timer queue to advance. The physical observation was much shorter.
 
 We didn't establish an effect on nearby audio, Bluetooth or Zigbee devices. We also haven't tested prolonged loss of the access point or established long-term Matter reliability.
