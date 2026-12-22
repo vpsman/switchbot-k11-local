@@ -1,8 +1,8 @@
 """Offline K11+ 1.1.116 network-monitor regression tests.
 
 Reads the pinned image and runs only the reviewed NetworkMonitor function with
-synthetic inputs. No command in the guest can search the host's PATH. No
-networking, configuration, file writes or time delays are needed by the guest.
+synthetic inputs in host Bash. External commands are stubbed or replaced
+with fixture values and the shell runs with an empty command search path.
 """
 from pathlib import Path
 import hashlib
@@ -54,14 +54,22 @@ get_wifi_signal() { rssi=$test_rssi; signal_qual=$test_quality; }
 LogToFile() { :; }
 sleep() { :; }
 nmcli() { printf 'scan %d\n' "$cycle"; }
-systemctl() { printf 'restart %d\n' "$cycle"; }
+systemctl() {
+    [[ $# == 2 && $1 == restart && $2 == NetworkManager ]] || exit 90
+    printf 'restart %d\n' "$cycle"
+}
 ifconfig() { printf '%s %d\n' "$2" "$cycle"; }
-test_ip=$1
 test_loss=$2
 test_rssi=$3
 test_quality=$4
 disconnect_cnt=0
-for ((cycle=1; cycle<=12; cycle++)); do NetworkMonitor; done
+for ((cycle=1; cycle<=12; cycle++)); do
+    test_ip=$1
+    if [[ $5 == two-outages && ( $cycle -le 3 || $cycle -ge 10 ) ]]; then
+        test_ip=
+    fi
+    NetworkMonitor
+done
 printf 'WAN probe rounds %d\n' "$WAN_PING_CNT"
 """
 
@@ -76,6 +84,7 @@ def test_monitor():
         ("Gateway silent, lower signal", (ip, loss, -62, 96), []),
         ("Gateway silent, lower quality", (ip, loss, -34, 89), []),
         ("No IPv4 address since boot", ('', loss, -34, 96), ["restart 3"]),
+        ("IPv4 absent, restored, then lost again", (ip, '', -34, 96, 'two-outages'), ["restart 3"]),
     ]:
         result = subprocess.run(['/bin/bash', '--noprofile', '--norc', '--posix',
                                  '-s', '--', *map(str, args)], text=True,

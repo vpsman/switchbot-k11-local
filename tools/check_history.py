@@ -33,5 +33,7 @@ def main():
             lines[2] = b'version=1.1.107.250912'
             matches = hashlib.md5(b'\n'.join(lines)).hexdigest() == old
             print(f'{name:26} {len(lines[-1]):9} bytes   {"consistent" if matches else "different"}')
+            if matches != (name != '06_app_update.img'):
+                raise ValueError(f'Unexpected historical comparison for {name}')
 if __name__ == '__main__':
     main()

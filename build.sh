@@ -57,7 +57,18 @@ cd "$work"
 echo "6e2e9cfac621d8ebbea958083be04965c61097d8c23ee00001860e6298e8a8c3  $zip" | sha256sum --check
 mkdir -p -- "$repo/dist"
 if [[ ! -e "$out" && ! -L "$out" ]]; then
-    cp -n -- "$zip" "$out"
+    # Stage on the destination filesystem so a failed copy never exposes a partial ZIP.
+    (
+        staged=$(mktemp -- "$repo/dist/.$zip.XXXXXXXX")
+        trap 'rm -f -- "$staged"' EXIT
+        cp -- "$zip" "$staged"
+        cmp "$zip" "$staged"
+        mv -nT -- "$staged" "$out"
+    )
+fi
+if [[ ! -f "$out" || -L "$out" ]]; then
+    echo "Expected a regular output file at $out" >&2
+    exit 1
 fi
 cmp "$zip" "$out"
 echo "Verified $out"

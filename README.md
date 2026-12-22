@@ -23,7 +23,9 @@ The controller starts a retry timer when it has saved Wi-Fi settings and arms it
 
 Our [Rust patcher](tools/local.rs) selects that same cancellation operation at the two sites that arm the timer. Rust runs on the build computer. The vacuum runs its existing ARM64 controller with those two changes. Within the vendor’s 1.1.116 application image, the Matter executable and all other files are unchanged. The USB package leaves the installed Wi-Fi driver, Bluetooth firmware, kernel, bootloader and base operating system in place.
 
-This patch does **not** prevent the vacuum from trying to reach the cloud. Keep your network policy in place. NetworkManager and a separate network monitor still handle connectivity. The latter can cycle Wi-Fi if the local gateway stops answering.
+This patch does **not** prevent the vacuum from trying to reach the cloud. Keep your network policy in place. A separate monitor can still cycle Wi-Fi when the vacuum has an IPv4 address, the signal is strong and the gateway stops answering.
+
+**Recovery after an outage is uncertain.** With the cloud blocked since startup, the monitor never records the network name it needs for rescans. If the vacuum loses its IPv4 address, the monitor requests a NetworkManager restart only once per monitor run, even across repeated outages. We haven't tested whether NetworkManager reconnects on its own after a prolonged outage.
 
 ## Why we installed just the application
 

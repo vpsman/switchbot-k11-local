@@ -200,7 +200,8 @@ def simulate(elf, saved_object=True, *, bound=True, retry_disabled=False):
                 check(len(expired) == clock_ms // 120000, "Unexpected timer cadence")
         check(get(event + 24) == 3720000, "Missing next event after one hour")
     print("  Account bound", bound, "cloud components started", len(starts),
-          "timer expiries over a simulated hour without cloud events", len(expired))
+          f"timer expiries over a simulated hour without cloud events {len(expired)}"
+          if startup else "timer not scheduled at startup")
     # Inject a cloud connection and disconnection separately, even in the unbound
     # control case. These two injections test the handlers, not reachability.
     states = [startup, run(0x36dd34, 0x36dd48), run(0x3663f0, 0x366450)]
